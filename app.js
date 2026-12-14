@@ -36,7 +36,7 @@
       var one = list.map(function (p) { return '<a class="card" href="#product-' + p.id + '"><div class="brand">' + esc(p.brand) + '</div><div class="b">' + esc(p.name) + '</div><div class="date">' + p.analyzedAt + " 분석</div></a>"; }).join("");
       var set = new Array(Math.max(2, Math.ceil(7 / list.length))).fill(one).join("");
       box.innerHTML = '<div class="marquee"><div class="track" id="track"><div class="set">' + set + '</div><div class="set" aria-hidden="true">' + set.replace(/<a /g, '<a tabindex="-1" ') + "</div></div></div>";
-      var tr = document.getElementById("track"); tr.style.setProperty("--dur", Math.round(tr.scrollWidth / 2 / 34) + "s");
+      slider(box.firstChild);
     }
     app.innerHTML = '<section class="hero"><div class="hero-img" aria-hidden="true"><img src="' + HERO + '" alt=""></div><div class="hero-text">' +
       '<div class="hero-title"><h1 class="hero-h">광고 문구,<br>근거가 있을까요?</h1></div>' +
@@ -52,6 +52,34 @@
       hero.addEventListener("mousemove", function (e) { var r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); hero.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
       hero.addEventListener("mouseleave", function () { hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
     }
+  }
+
+  // 제품 카드 줄: 천천히 저절로 흐르고, 잡아 끌거나 트랙패드로 옆으로 밀 수 있다
+  function slider(box) {
+    var tr = box.firstChild, x = 0, last = null, hover = false, down = null, dragged = false;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function move(v) { var half = tr.scrollWidth / 2; if (!half) return; x = ((v % half) + half) % half; tr.style.transform = "translate3d(" + -x + "px,0,0)"; }
+    function tick(t) {
+      if (!box.isConnected) return;
+      if (last !== null && !still && !hover && !down && !box.querySelector(":focus")) move(x + Math.min(t - last, 100) * 0.034);
+      last = t; requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    box.onpointerenter = function (e) { if (e.pointerType === "mouse") hover = true; };
+    box.onpointerleave = function (e) { if (e.pointerType === "mouse") { hover = false; if (!dragged) down = null; } };
+    box.onpointerdown = function (e) { if (e.button !== 0) return; down = { px: e.clientX, x: x }; dragged = false; };
+    box.onpointermove = function (e) {
+      if (!down) return;
+      var d = e.clientX - down.px;
+      if (!dragged && Math.abs(d) > 6) { dragged = true; box.setPointerCapture(e.pointerId); box.classList.add("dragging"); }
+      if (dragged) move(down.x - d);
+    };
+    box.onpointerup = box.onpointercancel = function () { down = null; box.classList.remove("dragging"); };
+    // 끌고 난 뒤 놓을 때는 카드가 열리지 않게 한다
+    box.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    box.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    box.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); move(x + e.deltaX); } }, { passive: false });
+    box.addEventListener("focusin", function (e) { if (!e.target.matches(":focus-visible")) return; box.scrollLeft = 0; move(e.target.offsetLeft - 40); });
   }
 
   function claimDetail(p, c) {

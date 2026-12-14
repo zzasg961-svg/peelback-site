@@ -624,3 +624,10 @@ html,body,a,button,label,summary,.item,.card,.lab,.sumchip,.more,select{cursor:u
 input,textarea{cursor:text!important}
 
 .glance { white-space: pre-line; }
+
+/* 제품 카드 줄은 app.js의 slider가 움직인다 */
+.track{animation:none}
+.marquee{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.marquee .card{cursor:grab}
+.marquee.dragging,.marquee.dragging .card{cursor:grabbing}
+@media (prefers-reduced-motion:reduce){.track .set[aria-hidden]{display:flex}}
