@@ -56,12 +56,12 @@
 
   // 제품 카드 줄: 천천히 저절로 흐르고, 잡아 끌거나 트랙패드로 옆으로 밀 수 있다
   function slider(box) {
-    var tr = box.firstChild, x = 0, last = null, hover = false, down = null, dragged = false;
+    var tr = box.firstChild, x = 0, last = null, hover = false, down = null, dragged = false, wait = 0;
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function move(v) { var half = tr.scrollWidth / 2; if (!half) return; x = ((v % half) + half) % half; tr.style.transform = "translate3d(" + -x + "px,0,0)"; }
     function tick(t) {
       if (!box.isConnected) return;
-      if (last !== null && !still && !hover && !down && !box.querySelector(":focus")) move(x + Math.min(t - last, 100) * 0.034);
+      if (last !== null && !still && !hover && !down && t >= wait && !box.querySelector(":focus-visible")) move(x + Math.min(t - last, 100) * 0.034);
       last = t; requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -74,11 +74,11 @@
       if (!dragged && Math.abs(d) > 6) { dragged = true; box.setPointerCapture(e.pointerId); box.classList.add("dragging"); }
       if (dragged) move(down.x - d);
     };
-    box.onpointerup = box.onpointercancel = function () { down = null; box.classList.remove("dragging"); };
+    box.onpointerup = box.onpointercancel = function () { if (dragged) { hover = false; wait = performance.now() + 1000; } down = null; box.classList.remove("dragging"); };
     // 끌고 난 뒤 놓을 때는 카드가 열리지 않게 한다
     box.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     box.addEventListener("dragstart", function (e) { e.preventDefault(); });
-    box.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); move(x + e.deltaX); } }, { passive: false });
+    box.addEventListener("wheel", function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); move(x + e.deltaX); hover = false; wait = performance.now() + 1000; } }, { passive: false });
     box.addEventListener("focusin", function (e) { if (!e.target.matches(":focus-visible")) return; box.scrollLeft = 0; move(e.target.offsetLeft - 40); });
   }
 
@@ -274,6 +274,18 @@
     d.innerHTML = claimDetail(p, c);
     return true;
   }
+
+  // 설명 글은 문장이 끝나는 곳에서 줄을 바꾼다. 광고 문구 원문과 맨 위 요약(따로 줄을 정함)은 그대로 둔다
+  function breakLines(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var el = t.parentElement, v = t.nodeValue;
+      if (!el || el.closest(".glance, h1, h2, .item span, option, textarea") || v.charAt(0) === '"' || !/요\. +\S/.test(v)) return;
+      t.nodeValue = v.replace(/요\. +(?=\S)/g, "요.\n"); el.style.whiteSpace = "pre-line";
+    });
+  }
+  new MutationObserver(function () { breakLines(app); }).observe(app, { childList: true, subtree: true });
 
   function route() {
     var h = (location.hash || "#home").slice(1), parts = h.split("-"), k = parts[0];
