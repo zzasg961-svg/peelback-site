@@ -91,10 +91,13 @@
     var chips = ["ok", "warn", "un"].filter(function (l) { return cnt[l] > 0; }).map(function (l) {
       return '<button type="button" class="sumchip" data-l="' + l + '" aria-pressed="' + (filterLab === l) + '"><span class="lab ' + l + '">' + LAB[l] + '</span> <b>' + cnt[l] + '개</b> <span class="pct">' + pct(l) + "%</span></button>";
     }).join("");
-    var okN = cnt.ok, rest = cnt.warn + cnt.un, share = okN / n;
-    var opener = okN === 0 ? "근거가 확인되는 효능 문구가 없어요." : share >= 0.7 ? "대부분의 효능 문구에 근거가 있어요." : share >= 0.4 ? "효능 문구의 절반쯤은 근거가 있어요." : share >= 0.1 ? "근거가 확인되는 효능 문구는 일부예요." : "근거가 확인되는 효능 문구는 거의 없어요.";
-    var tail = okN >= eff.length ? "" : cnt.warn > cnt.un ? " 나머지는 대부분 아쉬운 점이 있어요." : " 나머지는 판매 페이지와 우리가 본 공개 자료만으로는 확인되지 않아요.";
-    var glance = opener + tail + " (" + eff.length + "개 중 " + okN + "개)";
+    // 평가하는 말 대신 제품마다 다른 개수를 그대로 말한다 (2026-12-14)
+    var said = [];
+    if (cnt.ok) said.push([cnt.ok, "근거가 확인됐"]);
+    if (cnt.warn) said.push([cnt.warn, "살펴볼 점이 있"]);
+    var head = said.map(function (s, i) { return s[0] + "개는 " + s[1] + (i < said.length - 1 ? "고" : "어요"); }).join(", ");
+    var glance = !eff.length ? "판단할 효능 문구가 없어요."
+      : "효능 문구 " + eff.length + "개 중 " + (said.length ? head + "." + (cnt.un ? " " + cnt.un + "개는 확인하지 못했어요." : "") : cnt.un + "개는 확인하지 못했어요.");
     var seenHead = {}, watch = p.claims.filter(function (c) { if (c.group === "nojudge" || effective(p, c).l !== "warn" || seenHead[c.head]) return false; seenHead[c.head] = 1; return true; }).slice(0, 2);
     var summary = '<div class="summary"><div class="glance">' + esc(glance) + '</div>' + bar + '<div class="sumrow">' + chips + "</div>" + (watch.length ? '<div class="watch"><b>눈여겨볼 문구</b>' + watch.map(function (c) { return '<a href="#claim-' + p.id + "-" + c.cid + '">"' + esc(c.quote.length > 40 ? c.quote.slice(0, 40) + "…" : c.quote) + '" <span class="mute">' + esc(c.head || "") + "</span></a>"; }).join("") + "</div>" : "") + "</div>";
     var list = GROUPS.map(function (g) {
