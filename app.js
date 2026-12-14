@@ -95,9 +95,9 @@
     var said = [];
     if (cnt.ok) said.push([cnt.ok, "근거가 확인됐"]);
     if (cnt.warn) said.push([cnt.warn, "살펴볼 점이 있"]);
-    var head = said.map(function (s, i) { return s[0] + "개는 " + s[1] + (i < said.length - 1 ? "고" : "어요"); }).join(", ");
+    var head = said.map(function (s, i) { return s[0] + "개는 " + s[1] + (i < said.length - 1 ? "고" : "어요"); }).join(",\n");
     var glance = !eff.length ? "판단할 효능 문구가 없어요."
-      : "효능 문구 " + eff.length + "개 중 " + (said.length ? head + "." + (cnt.un ? " " + cnt.un + "개는 확인하지 못했어요." : "") : cnt.un + "개는 확인하지 못했어요.");
+      : "효능 문구 " + eff.length + "개 중 " + (said.length ? head + "." + (cnt.un ? (said.length === 1 ? "\n" : " ") + cnt.un + "개는 확인하지 못했어요." : "") : cnt.un + "개는 확인하지 못했어요.");
     var seenHead = {}, watch = p.claims.filter(function (c) { if (c.group === "nojudge" || effective(p, c).l !== "warn" || seenHead[c.head]) return false; seenHead[c.head] = 1; return true; }).slice(0, 2);
     var summary = '<div class="summary"><div class="glance">' + esc(glance) + '</div>' + bar + '<div class="sumrow">' + chips + "</div>" + (watch.length ? '<div class="watch"><b>눈여겨볼 문구</b>' + watch.map(function (c) { return '<a href="#claim-' + p.id + "-" + c.cid + '">"' + esc(c.quote.length > 40 ? c.quote.slice(0, 40) + "…" : c.quote) + '" <span class="mute">' + esc(c.head || "") + "</span></a>"; }).join("") + "</div>" : "") + "</div>";
     var list = GROUPS.map(function (g) {

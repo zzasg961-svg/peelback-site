@@ -622,3 +622,5 @@ body:not(.is-home)::after{display:none}
 .detail>*{animation:dIn .22s ease both}
 html,body,a,button,label,summary,.item,.card,.lab,.sumchip,.more,select{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='13' cy='13' r='8' fill='%23ffffff' fill-opacity='.55' stroke='%232a303a' stroke-width='2.4'/><path d='M19 19 L27.5 27.5' stroke='%232a303a' stroke-width='3.4' stroke-linecap='round'/></svg>") 13 13,auto!important}
 input,textarea{cursor:text!important}
+
+.glance { white-space: pre-line; }
